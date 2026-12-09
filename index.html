@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple personal expense tracker to manage income, expenses, and savings.">
+  <title>SpendWise — Personal Finance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="SpendWise home">
+        <span class="brand-mark"><i data-lucide="wallet"></i></span>
+        <span>spend<span class="brand-accent">wise</span></span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-page="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+        <button class="nav-link" data-page="transactions"><i data-lucide="arrow-left-right"></i><span>Transactions</span></button>
+        <button class="nav-link" data-page="settings"><i data-lucide="settings-2"></i><span>Settings</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <div class="tip-icon"><i data-lucide="lightbulb"></i></div>
+          <strong>Small steps add up.</strong>
+          <p>Keep an eye on your spending to make your money work smarter.</p>
+        </div>
+        <div class="profile-mini">
+          <div class="avatar">Y</div>
+          <div><strong>My Wallet</strong><span>Personal account</span></div>
+          <i data-lucide="more-horizontal"></i>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="mobileMenuBtn" aria-label="Open navigation"><i data-lucide="menu"></i></button>
+          <div class="breadcrumb">Workspace <i data-lucide="chevron-right"></i> <strong id="breadcrumbCurrent">Dashboard</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="today-label" id="todayLabel"></span>
+          <button class="icon-button" id="topThemeBtn" aria-label="Toggle theme"><i data-lucide="moon"></i></button>
+          <button class="button button-primary button-small" id="topAddBtn"><i data-lucide="plus"></i><span>Add transaction</span></button>
+        </div>
+      </header>
+
+      <section class="page-section active" id="dashboardPage">
+        <div class="page-heading">
+          <div><p class="eyebrow">YOUR FINANCIAL OVERVIEW</p><h1>Good day<span class="heading-period">.</span></h1><p class="page-subtitle">Here's what's happening with your money.</p></div>
+          <div class="heading-actions">
+            <label class="month-select-wrap"><i data-lucide="calendar-days"></i><select id="dashboardMonth" aria-label="Select dashboard month"></select></label>
+            <button class="button button-primary" id="dashboardAddBtn"><i data-lucide="plus"></i> Add transaction</button>
+          </div>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card balance-card">
+            <div class="summary-top"><span>Total balance</span><span class="summary-icon"><i data-lucide="wallet"></i></span></div>
+            <div class="summary-value" id="totalBalance">₹0.00</div>
+            <div class="summary-foot"><span class="status-dot"></span><span>Income minus expenses · All time</span></div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Total income</span><span class="summary-icon income-icon"><i data-lucide="trending-up"></i></span></div>
+            <div class="summary-value" id="totalIncome">₹0.00</div>
+            <div class="summary-foot"><span class="positive-text"><i data-lucide="arrow-up-right"></i> Money in</span><span>Selected month</span></div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Total expenses</span><span class="summary-icon expense-icon"><i data-lucide="trending-down"></i></span></div>
+            <div class="summary-value" id="totalExpenses">₹0.00</div>
+            <div class="summary-foot"><span class="negative-text"><i data-lucide="arrow-down-right"></i> Money out</span><span>Selected month</span></div>
+          </article>
+          <article class="summary-card">
+            <div class="summary-top"><span>Net savings</span><span class="summary-icon savings-icon"><i data-lucide="piggy-bank"></i></span></div>
+            <div class="summary-value" id="netSavings">₹0.00</div>
+            <div class="summary-foot"><span id="savingsRate">0% savings rate</span><span>Selected month</span></div>
+          </article>
+        </div>
+
+        <div class="content-grid charts-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Expense breakdown</h2><p>Where your money goes</p></div><span class="panel-tag">By category</span></div>
+            <div class="chart-area doughnut-area" id="expenseChartWrap"><canvas id="expenseChart" aria-label="Expenses by category chart"></canvas><div class="chart-empty" id="expenseChartEmpty">No expenses for this month yet.</div></div>
+            <div class="chart-legend" id="expenseLegend"></div>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Cash flow</h2><p>Income vs. expenses over time</p></div><span class="panel-tag">Last 6 months</span></div>
+            <div class="chart-area bar-area"><canvas id="monthlyChart" aria-label="Monthly income and expenses chart"></canvas><div class="chart-empty" id="monthlyChartEmpty">Add transactions to see your cash flow.</div></div>
+            <div class="chart-footnote"><span class="legend-dot income-dot"></span> Income <span class="legend-dot expense-dot"></span> Expenses</div>
+          </article>
+        </div>
+
+        <article class="panel recent-panel">
+          <div class="panel-heading"><div><h2>Recent transactions</h2><p>Your latest money movements</p></div><button class="text-button" id="viewAllBtn">View all <i data-lucide="arrow-up-right"></i></button></div>
+          <div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>PAYMENT</th><th>AMOUNT</th><th></th></tr></thead><tbody id="recentTableBody"></tbody></table></div>
+          <div class="empty-state hidden" id="recentEmpty"><div class="empty-icon"><i data-lucide="receipt-text"></i></div><strong>No transactions yet</strong><p>Add your first income or expense to get started.</p><button class="button button-primary button-small" id="emptyAddBtn"><i data-lucide="plus"></i> Add transaction</button></div>
+        </article>
+      </section>
+
+      <section class="page-section" id="transactionsPage">
+        <div class="page-heading">
+          <div><p class="eyebrow">YOUR MONEY, ORGANIZED</p><h1>Transactions<span class="heading-period">.</span></h1><p class="page-subtitle">Review and manage all your income and expenses.</p></div>
+          <button class="button button-primary" id="transactionsAddBtn"><i data-lucide="plus"></i> Add transaction</button>
+        </div>
+        <article class="panel transactions-panel">
+          <div class="filter-toolbar">
+            <div class="search-box"><i data-lucide="search"></i><input type="search" id="searchInput" placeholder="Search transactions..." aria-label="Search transactions"></div>
+            <select id="typeFilter" aria-label="Filter by type"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select>
+            <select id="categoryFilter" aria-label="Filter by category"><option value="all">All categories</option></select>
+            <input type="month" id="monthFilter" aria-label="Filter by month">
+            <button class="button button-ghost button-small" id="resetFiltersBtn"><i data-lucide="rotate-ccw"></i> Reset</button>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>PAYMENT METHOD</th><th>TYPE</th><th>AMOUNT</th><th>ACTIONS</th></tr></thead><tbody id="transactionsTableBody"></tbody></table></div>
+          <div class="empty-state hidden" id="transactionsEmpty"><div class="empty-icon"><i data-lucide="search-x"></i></div><strong id="transactionsEmptyTitle">No transactions found</strong><p id="transactionsEmptyText">Try changing your filters or add a new transaction.</p></div>
+          <div class="table-footer"><span id="transactionCount">0 transactions</span><span>Amounts in Indian Rupees (INR)</span></div>
+        </article>
+      </section>
+
+      <section class="page-section" id="settingsPage">
+        <div class="page-heading"><div><p class="eyebrow">MAKE IT YOURS</p><h1>Settings<span class="heading-period">.</span></h1><p class="page-subtitle">Manage your app preferences.</p></div></div>
+        <article class="panel settings-panel">
+          <div class="settings-row"><div class="settings-symbol"><i data-lucide="palette"></i></div><div class="settings-copy"><strong>Appearance</strong><span>Choose how SpendWise looks on your device.</span></div><button class="theme-switch" id="settingsThemeBtn"><span id="settingsThemeText">Light mode</span><span class="switch-track"><span class="switch-thumb"></span></span></button></div>
+          <div class="settings-row"><div class="settings-symbol"><i data-lucide="indian-rupee"></i></div><div class="settings-copy"><strong>Currency</strong><span>Your transactions are displayed in Indian Rupees.</span></div><span class="settings-value">INR · ₹</span></div>
+          <div class="settings-row"><div class="settings-symbol"><i data-lucide="database"></i></div><div class="settings-copy"><strong>Local data storage</strong><span>Your transactions are saved in this browser using LocalStorage.</span></div><span class="settings-value storage-status"><span class="status-dot"></span> Active</span></div>
+          <div class="settings-row danger-row"><div class="settings-symbol"><i data-lucide="trash-2"></i></div><div class="settings-copy"><strong>Clear all data</strong><span>Permanently remove all saved transactions from this browser.</span></div><button class="button button-danger button-small" id="clearDataBtn">Clear data</button></div>
+        </article>
+        <p class="settings-note"><i data-lucide="shield-check"></i> Your financial data stays in this browser. Clearing browser site data may remove your saved transactions.</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="transactionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header"><div><p class="eyebrow">TRANSACTION DETAILS</p><h2 id="modalTitle">Add transaction</h2></div><button class="icon-button" id="closeModalBtn" aria-label="Close dialog"><i data-lucide="x"></i></button></div>
+      <form id="transactionForm">
+        <div class="type-toggle" role="group" aria-label="Transaction type"><button type="button" class="type-option active" data-type="expense"><i data-lucide="arrow-up-right"></i> Expense</button><button type="button" class="type-option" data-type="income"><i data-lucide="arrow-down-left"></i> Income</button></div>
+        <div class="form-grid">
+          <label class="form-field full-field"><span>Title / Description <b>*</b></span><input type="text" id="titleInput" maxlength="60" placeholder="e.g. Grocery shopping" required></label>
+          <label class="form-field"><span>Amount (₹) <b>*</b></span><div class="amount-input"><span>₹</span><input type="number" id="amountInput" min="0.01" step="0.01" placeholder="0.00" required></div></label>
+          <label class="form-field"><span>Category <b>*</b></span><select id="categoryInput" required></select></label>
+          <label class="form-field"><span>Date <b>*</b></span><input type="date" id="dateInput" required></label>
+          <label class="form-field"><span>Payment method</span><select id="paymentInput"><option>UPI</option><option>Cash</option><option>Credit Card</option><option>Debit Card</option><option>Bank Transfer</option></select></label>
+        </div>
+        <div class="form-error hidden" id="formError" role="alert"></div>
+        <div class="modal-actions"><button type="button" class="button button-ghost" id="cancelModalBtn">Cancel</button><button type="submit" class="button button-primary" id="saveTransactionBtn"><i data-lucide="check"></i> Save transaction</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+  <div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
+</body>
+</html>
